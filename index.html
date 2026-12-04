@@ -4,551 +4,481 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Luka Vulicevic</title>
+    <meta name="theme-color" content="#000000">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         :root {
-            --primary-dark: #0a0a0f;
-            --primary-mid: #12121a;
-            --card-bg: #1a1a24;
-            --card-bg-light: #22222e;
-            --accent-blue: #58a6ff;
-            --accent-green: #3fb950;
-            --accent-red: #f85149;
-            --accent-gold: #d29922;
-            --accent-purple: #a371f7;
-            --accent-cyan: #56d4dd;
-            --text-primary: #f0f6fc;
-            --text-secondary: #8b949e;
-            --text-muted: #6e7681;
-            --border-color: #30363d;
+            --ink: #ececec;
+            --strong: #fff;
+            --muted: #9b9b9b;
+            --edge: #333;
+            --sheet: #111119;
+            --blue: #58a6ff;
+            --green: #3fb950;
+            --red: #f85149;
+            --gold: #d29922;
+            --purple: #a371f7;
+            --yellow: #f7c948;
+            --silver: #c9d1d9;
+            color-scheme: dark;
         }
 
-        html { scroll-behavior: smooth; }
+        * { box-sizing: border-box; }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            background: #000;
+        }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--primary-dark);
-            color: var(--text-primary);
-            line-height: 1.6;
-            overflow-x: hidden;
+            margin: 0;
+            padding: 4rem 1.5rem;
+            background: #000;
+            color: var(--ink);
+            font-family: 'Charis SIL', Charter, 'Bitstream Charter', 'XCharter', Georgia, serif;
+            font-size: 1.125rem;
+            line-height: 1.55;
         }
 
         #particleCanvas {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             z-index: 0;
         }
 
-        .page-wrapper {
+        /* One solid sheet over the network, in the original card's colour. */
+        .sheet {
             position: relative;
             z-index: 1;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 4rem 2rem 4rem;
-        }
-
-        .main-card {
-            background: rgba(18, 18, 26, 0.92);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
+            max-width: 54.5rem;
+            margin: 0 auto;
+            padding: 3rem;
+            background: var(--sheet);
+            border: 1px solid var(--edge);
             border-radius: 16px;
-            width: 100%;
-            max-width: 760px;
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
         }
 
-        .main-card > :first-child { border-radius: 15px 15px 0 0; }
-        .main-card > :last-child { border-radius: 0 0 15px 15px; }
+        p { margin: 0 0 0.9em; }
 
-        .hero-top {
-            padding: 3rem 3rem 2rem;
+        a {
+            color: var(--blue);
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.15em;
         }
 
-        .profile-section {
+        a:hover {
+            color: var(--strong);
+            text-decoration-thickness: 2px;
+        }
+
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        /* About */
+
+        /* The photo stretches to the height of the text beside it, so the two line up. */
+        .intro {
             display: flex;
+            align-items: stretch;
             gap: 2rem;
-            margin-bottom: 1.5rem;
-            align-items: flex-start;
+            margin-bottom: 1rem;
         }
 
-        .profile-photo {
-            width: 280px;
-            height: 350px;
-            border-radius: 8px;
-            object-fit: cover;
-            object-position: center top;
-            border: 2px solid var(--border-color);
-            flex-shrink: 0;
-        }
-
-        .profile-photo-placeholder {
-            width: 280px;
-            height: 350px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, var(--card-bg), var(--primary-dark));
-            border: 2px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-            font-size: 0.75rem;
-            flex-shrink: 0;
-        }
-
-        .name-title h1 {
-            font-family: 'Source Serif Pro', Georgia, serif;
-            font-size: 2.2rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-            letter-spacing: -0.02em;
-        }
-
-        .name-title .role {
-            font-size: 1rem;
-            color: var(--accent-blue);
-            margin-bottom: 0.4rem;
-            font-weight: 500;
-        }
-
-        .name-title .institution {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            line-height: 1.4;
-        }
-
-        .name-title .institution:not(:last-child) {
-            margin-bottom: 0.65rem;
-        }
-
-        .bio-text {
-            font-size: 0.92rem;
-            color: var(--text-secondary);
-            line-height: 1.75;
-            margin-bottom: 1.5rem;
-        }
-
-        .research-interests {
-            margin-bottom: 1.5rem;
-        }
-
-        .research-interests h4 {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-            margin-bottom: 0.5rem;
-        }
-
-        .interest-tags {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .interest-tag {
-            padding: 0.35rem 0.75rem;
-            background: rgba(88, 166, 255, 0.1);
-            border: 1px solid rgba(88, 166, 255, 0.3);
-            border-radius: 20px;
-            font-size: 0.78rem;
-            color: var(--accent-blue);
-        }
-
-        .contact-links {
-            display: flex;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .contact-links a {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.8rem;
-            padding: 0.5rem 0.9rem;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            transition: all 0.2s ease;
-        }
-
-        .contact-links a:hover {
-            color: var(--text-primary);
-            border-color: var(--accent-blue);
-            background: rgba(88, 166, 255, 0.1);
-        }
-
-        .contact-links svg { width: 15px; height: 15px; }
-
-        .card-divider {
-            height: 1px;
-            background: var(--border-color);
-            margin: 0 0;
-        }
-
-        .card-section {
-            padding: 2.5rem 3rem;
-        }
-
-        .card-section + .card-section {
-            border-top: 1px solid var(--border-color);
-        }
-
-        .section-title {
-            font-family: 'Source Serif Pro', Georgia, serif;
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            color: var(--text-primary);
-        }
-
-        .research-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .paper-card {
-            background: rgba(10, 10, 15, 0.5);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-        .paper-card:hover {
-            border-color: var(--accent-blue);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-        }
-
-        .paper-header {
-            padding: 1.1rem 1.25rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 1rem;
-        }
-
-        .paper-header > div:first-child {
+        .intro-text {
             flex: 1;
             min-width: 0;
         }
 
-        .paper-title {
-            font-family: 'Source Serif Pro', Georgia, serif;
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 0.35rem;
-            transition: color 0.2s;
+        .intro-text p:last-child { margin-bottom: 0; }
+
+        .portrait {
+            flex-shrink: 0;
+            width: 20rem;
+            object-fit: cover;
+            object-position: 55% top;
+            margin: 0.45rem 0 0.4rem;
+            border-radius: 8px;
         }
 
-        .paper-card:hover .paper-title { color: var(--accent-blue); }
+        h1, h2, h3 { color: var(--strong); }
 
-        .paper-meta {
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 400;
+            line-height: 1.15;
+            margin: 0 0 0.3rem;
+        }
+
+        .role {
+            font-size: 1.2rem;
+            color: var(--blue);
+            margin-bottom: 1.4rem;
+        }
+
+        /* Contact buttons, as on the original page. */
+
+        .contact {
             display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            list-style: none;
+            margin: 0;
+            padding: 0.6rem 0 0;
+        }
+
+        .contact a, .contact button {
+            display: inline-flex;
             align-items: center;
-            justify-content: space-between;
-            width: 100%;
+            gap: 0.45rem;
+            font: inherit;
+            font-size: 0.9rem;
+            line-height: 1.3;
+            color: var(--muted);
+            text-decoration: none;
+            background: #000;
+            padding: 0.5rem 0.9rem;
+            border: 1px solid var(--edge);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
         }
 
-        .paper-authors { font-size: 0.82rem; color: var(--text-secondary); }
-
-        .paper-year {
-            font-size: 0.72rem;
-            padding: 0.18rem 0.45rem;
-            background: rgba(88, 166, 255, 0.15);
-            color: var(--accent-blue);
-            border-radius: 4px;
+        .contact a:hover, .contact button:hover {
+            color: var(--strong);
+            border-color: var(--blue);
+            background: #09111a;
         }
 
-        .expand-icon {
-            color: var(--text-muted);
-            transition: transform 0.3s, color 0.2s;
+        .contact button.copied {
+            color: var(--green);
+            border-color: var(--green);
+        }
+
+        .contact svg {
+            width: 1rem;
+            height: 1rem;
             flex-shrink: 0;
         }
 
-        .paper-card:hover .expand-icon { color: var(--accent-blue); }
-        .paper-card.expanded .expand-icon { transform: rotate(180deg); }
+        /* Boxes with a dropdown, used for papers and miscellaneous. */
 
-        .paper-details {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.4s ease;
-            background: rgba(0, 0, 0, 0.2);
+        h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 3.5rem 0 1.4rem;
         }
 
-        .paper-card.expanded .paper-details { max-height: 600px; }
-
-        .paper-details-inner {
-            padding: 1.1rem 1.25rem;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .paper-always-visible {
-            padding: 0 1.25rem 1rem;
-        }
-
-        .paper-abstract {
-            font-size: 0.86rem;
-            color: var(--text-secondary);
-            line-height: 1.7;
-            margin-bottom: 0;
-        }
-
-        .paper-links {
-            display: flex;
-            gap: 0.6rem;
-            flex-wrap: wrap;
-        }
-
-        .paper-link {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.75rem;
-            text-decoration: none;
-            padding: 0.35rem 0.7rem;
-            border-radius: 5px;
-            transition: all 0.2s ease;
-            font-weight: 500;
-        }
-
-        .paper-link.pdf { color: var(--accent-blue); border: 1px solid var(--accent-blue); }
-        .paper-link.pdf:hover { background: var(--accent-blue); color: var(--primary-dark); }
-
-        .paper-link.code { color: var(--accent-purple); border: 1px solid var(--accent-purple); }
-        .paper-link.code:hover { background: var(--accent-purple); color: var(--primary-dark); }
-
-        .paper-link.data { color: var(--accent-green); border: 1px solid var(--accent-green); }
-        .paper-link.data:hover { background: var(--accent-green); color: var(--primary-dark); }
-
-        .paper-link.pypi { color: #f7c948; border: 1px solid #f7c948; }
-        .paper-link.pypi:hover { background: #f7c948; color: var(--primary-dark); }
-
-        .paper-link svg { width: 13px; height: 13px; }
-
-        .presentations-badge {
-            margin-top: 0.9rem;
-            padding-top: 0.9rem;
-            border-top: 1px dashed var(--border-color);
-        }
-
-        .presentations-badge h5 {
-            font-size: 0.62rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-            margin-bottom: 0.45rem;
-        }
-
-        .presentation-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.4rem;
-        }
-
-        .presentation-item {
-            font-size: 0.7rem;
-            padding: 0.22rem 0.45rem;
-            background: rgba(163, 113, 247, 0.1);
-            color: var(--accent-purple);
-            border-radius: 4px;
-        }
-
-        .paper-card.entity-neutering .presentation-item {
-            background: rgba(248, 81, 73, 0.1);
-            color: var(--accent-red);
-        }
-
-        .misc-grid {
+        .cards {
             display: flex;
             flex-direction: column;
             gap: 1rem;
         }
 
-        .misc-card {
-            background: rgba(10, 10, 15, 0.5);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            overflow: hidden;
-            transition: all 0.3s ease;
+        .card {
+            background: #000;
+            border: 1px solid var(--edge);
+            border-radius: 8px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-header {
+            display: flow-root;
+            padding: 1.1rem 1.25rem;
             cursor: pointer;
         }
 
-        .misc-card:hover {
-            border-color: var(--accent-blue);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        .card-title {
+            font-size: inherit;
+            font-weight: 700;
+            line-height: 1.4;
+            margin: 0;
         }
 
-        .misc-card-header {
-            padding: 1.1rem 1.25rem;
+        /* Floated, so only the first line of a title gives way to the arrow. */
+        .card-toggle {
+            float: right;
+            display: flex;
+            flex-shrink: 0;
+            margin: 0.1rem 0 0 0.75rem;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .card-toggle svg {
+            width: 1.3rem;
+            height: 1.3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .card.expanded .card-toggle svg { transform: rotate(180deg); }
+
+        /* Under the cursor the whole box is outlined in blue; the title stays white. */
+        @media (hover: hover) {
+            .card:hover {
+                border-color: var(--blue);
+                box-shadow: 0 0 0 1px var(--blue);
+            }
+
+            .card-header:hover .card-toggle { color: var(--blue); }
+        }
+
+        .card-drop {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s ease;
+        }
+
+        .card.expanded .card-drop { grid-template-rows: 1fr; }
+
+        .card-drop-clip {
+            min-height: 0;
+            overflow: hidden;
+            visibility: hidden;
+            transition: visibility 0s 0.35s;
+        }
+
+        .card.expanded .card-drop-clip {
+            visibility: visible;
+            transition-delay: 0s;
+        }
+
+        .card-drop-inner {
+            padding: 1.1rem 1.25rem 1.2rem;
+            border-top: 1px solid var(--edge);
+            font-size: 1rem;
+        }
+
+        .card-drop-inner p:last-child { margin-bottom: 0; }
+
+        /* Papers */
+
+        .paper-year {
+            font-weight: 400;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .paper-authors, .paper-status {
+            font-size: 1rem;
+            color: var(--muted);
+            margin: 0.25rem 0 0;
+        }
+
+        .paper-status {
+            font-style: italic;
+            color: var(--strong);
+        }
+
+        .paper-status + .paper-authors { margin-top: 0.1rem; }
+
+        .paper-extras { padding: 0 1.25rem 1.1rem; }
+
+        .paper-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .paper-links:last-child { margin-bottom: 0; }
+
+        /* Same size and tinted style as the conference and award tags below them. */
+        .paper-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.8rem;
+            line-height: 1.35;
+            text-decoration: none;
+            padding: 0.22rem 0.5rem;
+            color: rgb(var(--kind));
+            background: rgba(var(--kind), 0.12);
+            border: 1px solid rgba(var(--kind), 0.38);
+            border-radius: 4px;
+            transition: transform 0.15s ease;
+        }
+
+        .paper-link:hover {
+            color: rgb(var(--kind));
+            transform: scale(1.07);
+        }
+
+        .paper-link svg {
+            width: 0.8rem;
+            height: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        /* The palette's blue, yellow, purple and green, as red, green, blue values. */
+        .paper-link.pdf { --kind: 88, 166, 255; }
+        .paper-link.pypi { --kind: 247, 201, 72; }
+        .paper-link.code { --kind: 163, 113, 247; }
+        .paper-link.data { --kind: 63, 185, 80; }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            list-style: none;
+            margin: 0 0 0.4rem;
+            padding: 0;
+        }
+
+        .tags:last-child { margin-bottom: 0; }
+
+        .tags li {
+            font-size: 0.8rem;
+            line-height: 1.35;
+            padding: 0.22rem 0.5rem;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background: rgba(248, 81, 73, 0.1);
+            color: var(--red);
+        }
+
+        .tags .award {
+            background: rgba(201, 209, 217, 0.1);
+            color: var(--silver);
+            border-color: rgba(201, 209, 217, 0.32);
+        }
+
+        .paper-abstract { font-size: 0.95rem; }
+
+        /* Miscellaneous */
+
+        .misc-card .card-header {
             display: flex;
             align-items: center;
             gap: 1rem;
         }
 
-        .misc-card-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
+        .misc-card .card-toggle { margin: 0; }
+
+        .misc-card .card-title { flex: 1; }
+
+        .misc-icon {
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            width: 2.1rem;
+            height: 2.1rem;
+            border-radius: 8px;
         }
 
-        .misc-card-icon.quotes { background: rgba(210, 153, 34, 0.15); color: var(--accent-gold); }
-        .misc-card-icon.tech { background: rgba(163, 113, 247, 0.15); color: var(--accent-purple); }
-        .misc-card-icon.econ { background: rgba(63, 185, 80, 0.15); color: var(--accent-green); }
-        .misc-card-icon svg { width: 17px; height: 17px; }
-
-        .misc-card-title {
-            font-family: 'Source Serif Pro', Georgia, serif;
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            transition: color 0.2s;
+        .misc-icon svg {
+            width: 1.05rem;
+            height: 1.05rem;
         }
 
-        .misc-card:hover .misc-card-title { color: var(--accent-blue); }
+        .misc-icon.quotes { background: rgba(210, 153, 34, 0.15); color: var(--gold); }
+        .misc-icon.econ { background: rgba(63, 185, 80, 0.15); color: var(--green); }
 
-        .misc-expand-icon {
-            margin-left: auto;
-            color: var(--text-muted);
-            transition: transform 0.3s, color 0.2s;
-            flex-shrink: 0;
-        }
+        .quote + .quote { margin-top: 1.75rem; }
 
-        .misc-card:hover .misc-expand-icon { color: var(--accent-blue); }
-        .misc-card.expanded .misc-expand-icon { transform: rotate(180deg); }
-
-        .misc-card-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.5s ease;
-            background: rgba(0, 0, 0, 0.2);
-        }
-
-        .misc-card.expanded .misc-card-content { max-height: 2000px; }
-
-        .misc-card-inner {
-            padding: 1.1rem 1.25rem;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .reading-item, .quote-item, .tech-item {
-            margin-bottom: 1.1rem;
-            padding-bottom: 1.1rem;
-            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
-        }
-
-        .reading-item:last-child, .quote-item:last-child, .tech-item:last-child {
-            margin-bottom: 0; padding-bottom: 0; border-bottom: none;
-        }
-
-        .reading-item h4, .tech-item h4 {
-            font-size: 0.88rem;
-            color: var(--text-primary);
-            margin-bottom: 0.35rem;
-            font-weight: 600;
-        }
-
-        .reading-item p, .tech-item p {
-            font-size: 0.83rem;
-            color: var(--text-secondary);
-            line-height: 1.65;
-        }
-
-        .quote-item blockquote {
-            font-family: 'Source Serif Pro', Georgia, serif;
-            font-size: 0.92rem;
-            color: var(--text-primary);
+        /* Their words: white italics and the speaker in gold, together behind a gold rule. */
+        .quote blockquote {
+            margin: 0;
+            padding: 0 0 0.3rem 1rem;
+            border-left: 2px solid var(--gold);
+            font-size: 1.1rem;
             font-style: italic;
-            margin-bottom: 0.45rem;
+            line-height: 1.5;
+            color: var(--strong);
+            text-wrap: balance;
+        }
+
+        .quote-source {
+            margin: 0;
             padding-left: 1rem;
-            border-left: 3px solid var(--accent-gold);
-            line-height: 1.6;
+            border-left: 2px solid var(--gold);
+            font-size: 0.9rem;
+            color: var(--gold);
         }
 
-        .quote-item .attribution {
-            font-size: 0.77rem;
-            color: var(--accent-gold);
-            margin-bottom: 0.45rem;
+        /* My note: plain grey, on the same text edge as the quote. */
+        .quote-comment {
+            margin: 0.6rem 0 0;
+            padding-left: calc(1rem + 2px);
+            font-size: 0.95rem;
+            color: var(--muted);
         }
 
-        .quote-item .commentary {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            line-height: 1.65;
+        .essay-thesis {
+            font-weight: 700;
+            color: var(--strong);
         }
 
-        .econ-essay {
-            font-family: 'Source Serif Pro', Georgia, serif;
+        .essay-credit {
             font-size: 0.92rem;
-            color: var(--text-secondary);
-            line-height: 1.8;
-        }
-
-        .econ-essay .signature {
-            margin-top: 1rem;
             font-style: italic;
-            color: var(--text-muted);
-            font-size: 0.82rem;
+            color: var(--muted);
         }
 
-        .card-footer {
-            padding: 1.5rem 3rem;
-            border-top: 1px solid var(--border-color);
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.78rem;
+        footer {
+            margin-top: 3.5rem;
+            font-size: 0.9rem;
+            color: var(--muted);
         }
 
-        .card-footer a {
-            color: var(--text-secondary);
-            text-decoration: none;
-        }
+        footer p { margin-bottom: 0; }
 
-        .card-footer a:hover { color: var(--accent-blue); }
-
-        @media (max-width: 768px) {
-            .hero-top, .card-section { padding: 2rem; }
-
-            .profile-section {
+        /* Windows narrower than the full card: photo on top, text below. */
+        @media (max-width: 55rem) {
+            .intro {
                 flex-direction: column;
-                align-items: center;
-                text-align: center;
+                gap: 1.25rem;
             }
 
-            .name-title { text-align: center; }
-            .interest-tags, .contact-links { justify-content: center; }
-
-            .profile-photo, .profile-photo-placeholder {
-                width: 220px; height: 280px;
+            .portrait {
+                order: -1;
+                align-self: flex-start;
+                width: 16rem;
+                max-width: 100%;
+                aspect-ratio: 3 / 4;
+                margin: 0;
             }
-
-            .name-title h1 { font-size: 1.8rem; }
-            .card-footer { padding: 1.5rem 2rem; }
         }
 
-        @media (max-width: 500px) {
-            .contact-links { flex-direction: column; align-items: stretch; }
-            .contact-links a { justify-content: center; }
+        @media (max-width: 34rem) {
+            body {
+                padding: 2.5rem 1.125rem 3rem;
+                font-size: 1.0625rem;
+            }
+
+            .sheet { padding: 1.5rem 1.125rem 2rem; }
+
+            h1 { font-size: 2.1rem; }
+
+            h2 { margin-top: 3rem; }
+
+            .card-header {
+                gap: 0.75rem;
+                padding: 1rem;
+            }
+
+            .paper-extras { padding: 0 1rem 1rem; }
+
+            .card-drop-inner { padding: 1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .card-drop, .card-drop-clip, .card-toggle svg, .paper-link { transition: none; }
         }
     </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FPKYCL5WD4"></script>
@@ -561,322 +491,244 @@
 </head>
 <body>
 
-    <canvas id="particleCanvas"></canvas>
+    <canvas id="particleCanvas" aria-hidden="true"></canvas>
 
-    <div class="page-wrapper">
-        <div class="main-card">
-
-            <!-- ===== HERO TOP ===== -->
-            <div class="hero-top">
-                <div class="profile-section">
-                    <img src="LukaVulicevic MED.jpg" alt="Luka Vulicevic" class="profile-photo"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="profile-photo-placeholder" style="display: none;">[Photo]</div>
-
-                    <div class="name-title">
+    <div class="sheet">
+        <main>
+            <header>
+                <div class="intro">
+                    <div class="intro-text">
                         <h1>Luka Vulicevic</h1>
                         <p class="role">PhD Student in Finance, UCSD</p>
-                        <p class="institution">I am a third-year PhD student at UC San Diego studying finance. My research combines computer science and econometrics to address questions in asset pricing and financial economics.</p>
-                        <p class="institution">My research has been featured at the NBER, the AFA, and the SoFiE annual meeting, and has been recognized with the Bates-White Prize.</p>
-                        <p class="institution">Prior to the PhD, I worked as a quantitative analyst in Toronto focusing on alpha research. Before that I earned a Master of Financial Economics from the University of Toronto. In the little spare time I give myself, I enjoy learning about wine, fishing, and working on my 2024 Mustang GT.</p>
+
+                        <p>I am a third-year PhD student at UC San Diego studying finance. My research combines computer science and econometrics to address questions in asset pricing and financial economics.</p>
+                        <p>My research has been featured at the NBER, the AFA, and the SoFiE annual meeting, and has been recognized with the Bates-White Prize.</p>
+                        <p>Previously, I worked as a quantitative analyst in Toronto focusing on alpha research. In what little spare time I have, I enjoy wine, fishing, and working on my 2024 Mustang GT.</p>
                     </div>
+                    <img src="LukaVulicevic MED.jpg" alt="Luka Vulicevic" class="portrait" onerror="this.style.display='none'">
                 </div>
 
-                <div class="contact-links">
-                    <a href="https://scholar.google.ca/citations?user=51Np_50AAAAJ&hl=en" target="_blank">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg>
-                        Google Scholar
-                    </a>
-                    <a href="https://www.dropbox.com/scl/fi/yy9v4hp87x08dy6iui0js/CV.pdf?rlkey=1nkydf9a6c0vx9leva1cw15kp&e=1&st=g0k4csqo&dl=0" target="_blank">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        CV
-                    </a>
-                    <a href="https://github.com/LukaVuli" target="_blank">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                        GitHub
-                    </a>
-                    <a href="https://x.com/LukaVulicevic" target="_blank">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                        Twitter
-                    </a>
-                    <a href="#" onclick="copyEmail(this); return false;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6L12 13L2 6"/></svg>
-                        <span class="email-label">Email</span>
-                    </a>
+                <ul class="contact">
+                    <li><a href="https://scholar.google.ca/citations?user=51Np_50AAAAJ&hl=en" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg>Google Scholar</a></li>
+                    <li><a href="CV.pdf" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>CV</a></li>
+                    <li><a href="https://github.com/LukaVuli" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>GitHub</a></li>
+                    <li><a href="https://x.com/LukaVulicevic" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Twitter</a></li>
+                    <li><a href="https://www.linkedin.com/in/vulicevic/" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a></li>
+                    <li><button type="button" onclick="copyEmail(this)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6L12 13L2 6"/></svg><span class="email-label">Email</span></button></li>
+                </ul>
+            </header>
+
+            <section>
+                <h2>Working Papers</h2>
+
+                <div class="cards">
+                    <article class="card">
+                        <div class="card-header">
+                            <button type="button" class="card-toggle" aria-label="Abstract" aria-expanded="false" aria-controls="abstract-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+                            <h3 class="card-title">Do LLMs Make Markets More Efficient? <span class="paper-year">(2026)</span></h3>
+                            <p class="paper-authors">with Runjing Lu &amp; Yongxin Xu</p>
+                        </div>
+                        <div class="paper-extras">
+                            <div class="paper-links">
+                                <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6417099" class="paper-link pdf" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF</a>
+                            </div>
+                            <ul class="tags" aria-label="Presentations">
+                                <li>AFA 2027, Washington DC</li>
+                                <li>CUHK-RAPS-RCFS 2026, Hong Kong</li>
+                            </ul>
+                        </div>
+                        <div class="card-drop" id="abstract-1">
+                            <div class="card-drop-clip">
+                                <div class="card-drop-inner">
+                                    <p class="paper-abstract">This paper evaluates whether large language models (LLMs) improve or impair market efficiency. Exploiting plausibly exogenous outages at major LLM providers, we find that LLM availability eliminates at least 46% to 61% of post-news drift into the next trading day. The absence of reversal alongside the magnitude of this reduction suggests that LLMs play a first-order role in short-horizon price discovery. Because LLM supply is highly concentrated, outages expose a single point of failure in market-wide information processing. Consistent with this interpretation, investors insulated from major LLM outages can earn more than twice the day t + 1 returns of the long-short news-sentiment strategy following outage events.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-header">
+                            <button type="button" class="card-toggle" aria-label="Abstract" aria-expanded="false" aria-controls="abstract-2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+                            <h3 class="card-title">Compute, Complexity, and the Scaling Laws of Return Predictability <span class="paper-year">(2026)</span></h3>
+                            <p class="paper-status">Revise and Resubmit, Journal of Financial Economics</p>
+                            <p class="paper-authors">with Allan Timmermann</p>
+                        </div>
+                        <div class="paper-extras">
+                            <div class="paper-links">
+                                <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6105327" class="paper-link pdf" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF</a>
+                                <a href="https://pypi.org/project/fin-econ-scaling-laws/" class="paper-link pypi" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M11.914 0C5.82 0 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.912S0 5.789 0 11.969c0 6.18 3.403 5.963 3.403 5.963h2.031v-2.867s-.109-3.402 3.35-3.402h5.769s3.24.052 3.24-3.13V3.23S18.28 0 11.914 0zm-3.22 1.867a1.043 1.043 0 1 1 0 2.086 1.043 1.043 0 0 1 0-2.086z"/><path d="M12.086 24c6.094 0 5.714-2.656 5.714-2.656l-.007-2.752h-5.814v-.826h8.109S24 18.211 24 12.031c0-6.18-3.403-5.963-3.403-5.963h-2.031v2.867s.109 3.402-3.35 3.402H9.447s-3.24-.052-3.24 3.13V20.77S5.72 24 12.086 24zm3.22-1.867a1.043 1.043 0 1 1 0-2.086 1.043 1.043 0 0 1 0 2.086z"/></svg>Python Package</a>
+                                <a href="https://github.com/LukaVuli/Fin_Econ_Scaling_Laws" class="paper-link code" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>Code</a>
+                            </div>
+                            <ul class="tags" aria-label="Presentations">
+                                <li>AFA 2027, Washington DC</li>
+                                <li>FRA 2026, Las Vegas</li>
+                                <li>Aarhus Finance Forum 2026</li>
+                                <li>SoFiE 2026, Macau</li>
+                                <li>AI in Finance Conference 2026, UMD</li>
+                            </ul>
+                            <ul class="tags" aria-label="Awards">
+                                <li class="award">Bates-White Prize SoFiE 2026</li>
+                            </ul>
+                        </div>
+                        <div class="card-drop" id="abstract-2">
+                            <div class="card-drop-clip">
+                                <div class="card-drop-inner">
+                                    <p class="paper-abstract">Scaling laws, power law relationships between compute and forecast accuracy, characterize the limit of predictability and the rate at which compute closes the gap to that limit, much like a production function. We show that scaling laws hold in the cross-section of US stock returns and use them to value data and compute. We find strong complementarity: larger datasets raise the limit while flattening the path toward it. Over thirty years, the market portfolio remains far from the limit, indicating substantial returns to computational sophistication. Finally, we show that scaling laws are consistent with asset market equilibrium.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-header">
+                            <button type="button" class="card-toggle" aria-label="Abstract" aria-expanded="false" aria-controls="abstract-3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+                            <h3 class="card-title">Financial Statements and Macroeconomic Dynamics <span class="paper-year">(2026)</span></h3>
+                            <p class="paper-authors">with Davide Pettenuzzo, Riccardo Sabbatucci, &amp; Allan Timmermann</p>
+                        </div>
+                        <div class="paper-extras">
+                            <div class="paper-links">
+                                <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4922676" class="paper-link pdf" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF</a>
+                                <a href="https://www.corporateactivitytracker.com/" class="paper-link data" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Data</a>
+                            </div>
+                        </div>
+                        <div class="card-drop" id="abstract-3">
+                            <div class="card-drop-clip">
+                                <div class="card-drop-inner">
+                                    <p class="paper-abstract">What do companies' 10-Q filings reveal about the state of the macro economy and do specific accounting variables contain particularly relevant information? To address these questions, we analyze the lead-lag patterns of more than twenty accounting variables in relation to aggregate economic activity. We develop new daily corporate account business activity indices that aggregate firm-level accounting information while controlling for shifts in the composition of announcers and reducing firm-specific noise. Our new indices show that firm liquidity becomes significantly lower while corporate debt grows significantly faster several months prior to recessions, and thus can be used as leading indicators. Conversely, operations, earnings and profitability measures tend to be significantly lower after recessions, suggesting they are mostly lagging, pro-cyclical indicators of economic activity.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-header">
+                            <button type="button" class="card-toggle" aria-label="Abstract" aria-expanded="false" aria-controls="abstract-4"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+                            <h3 class="card-title">Lookahead Bias in Large Language Models: Measurement and Mitigation <span class="paper-year">(2026)</span></h3>
+                            <p class="paper-status">Revise and Resubmit, Financial Analysts Journal</p>
+                            <p class="paper-authors">with Joseph Engelberg, Songrun He, Linying Lv, Asaf Manela, William Mullins, &amp; Jimmy Wu</p>
+                        </div>
+                        <div class="paper-extras">
+                            <div class="paper-links">
+                                <a href="Papers/FAJ.pdf" class="paper-link pdf" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF</a>
+                            </div>
+                        </div>
+                        <div class="card-drop" id="abstract-4">
+                            <div class="card-drop-clip">
+                                <div class="card-drop-inner">
+                                    <p class="paper-abstract">Large language models are increasingly central to finance research, yet their training on recent data raises lookahead bias concerns. Whether this bias materially affects a given application is an empirical question, but answering it requires benchmarks themselves free of lookahead bias. We survey two complementary strategies. The first, changing the text, anonymizes inputs so the model cannot link them to its training data; we focus on entity neutering, which uses the language model itself to iteratively remove identifying information. The second, changing the model, trains models exclusively on data available before each historical period; we focus on chronologically consistent language models for pretraining and instruction tuning. We illustrate both approaches when predicting stock returns from news and offer guidance on tool selection across research contexts.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-header">
+                            <button type="button" class="card-toggle" aria-label="Abstract" aria-expanded="false" aria-controls="abstract-5"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+                            <h3 class="card-title">Entity Neutering <span class="paper-year">(2025)</span></h3>
+                            <p class="paper-authors">with Joseph Engelberg, Asaf Manela, &amp; William Mullins</p>
+                        </div>
+                        <div class="paper-extras">
+                            <div class="paper-links">
+                                <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5182756" class="paper-link pdf" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF</a>
+                                <a href="https://pypi.org/project/entity-neutering/" class="paper-link pypi" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M11.914 0C5.82 0 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.912S0 5.789 0 11.969c0 6.18 3.403 5.963 3.403 5.963h2.031v-2.867s-.109-3.402 3.35-3.402h5.769s3.24.052 3.24-3.13V3.23S18.28 0 11.914 0zm-3.22 1.867a1.043 1.043 0 1 1 0 2.086 1.043 1.043 0 0 1 0-2.086z"/><path d="M12.086 24c6.094 0 5.714-2.656 5.714-2.656l-.007-2.752h-5.814v-.826h8.109S24 18.211 24 12.031c0-6.18-3.403-5.963-3.403-5.963h-2.031v2.867s.109 3.402-3.35 3.402H9.447s-3.24-.052-3.24 3.13V20.77S5.72 24 12.086 24zm3.22-1.867a1.043 1.043 0 1 1 0-2.086 1.043 1.043 0 0 1 0 2.086z"/></svg>Python Package</a>
+                                <a href="https://github.com/LukaVuli/Entity_Neutering" class="paper-link code" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>Code</a>
+                            </div>
+                            <ul class="tags" aria-label="Presentations">
+                                <li>NBER Asset Pricing Summer Institute 2025, Boston</li>
+                                <li>Finance Research Revolution Conference 2025, Vitznau</li>
+                                <li>Monash Applied Young Economists 2025, Virtual</li>
+                            </ul>
+                        </div>
+                        <div class="card-drop" id="abstract-5">
+                            <div class="card-drop-clip">
+                                <div class="card-drop-inner">
+                                    <p class="paper-abstract">Cutting-edge LLMs are trained on recent data, creating a concern about look-ahead bias. We propose a solution called entity neutering: using LLMs to find and remove all identifying information from text. Our procedure uses an LLM agent that iteratively (i) masks entity-related terms and (ii) paraphrases the text until an independent LLM fails to recognize the target company from the text. In a sample of over 500,000 financial news articles we verify that, after neutering, ChatGPT and other LLMs identify the subject firm at the rate of random chance.  Among the unidentified articles, the sentiment extracted from the raw text and the neutered text agree more than 90% of the time and have similar return predictability, with the difference providing an upper bound on look-ahead bias.  We also demonstrate entity neutering on longer texts: MD&amp;As and earnings call transcripts.  Overall, the evidence suggests that LLMs are able to effectively neuter text while maintaining semantic content.  For look-ahead bias, LLMs can be both the problem and the solution.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
                 </div>
-            </div>
+            </section>
 
-            <!-- ===== WORKING PAPERS ===== -->
-            <div class="card-section">
-                <h2 class="section-title">Working Papers</h2>
-                <div class="research-grid">
+            <section>
+                <h2>Miscellaneous</h2>
 
-                    <!-- Paper 0: Do LLMs Make Markets More Efficient? -->
-                    <article class="paper-card" onclick="togglePaper(this)">
-                        <div class="paper-header">
-                            <div>
-                                <h3 class="paper-title">Do LLMs Make Markets More Efficient?</h3>
-                                <div class="paper-meta">
-                                    <span class="paper-authors">with Runjing Lu & Yongxin Xu</span>
-                                    <span class="paper-year">2026</span>
-                                </div>
-                            </div>
-                            <svg class="expand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
+                <div class="cards">
+                    <div class="card misc-card">
+                        <div class="card-header">
+                            <span class="misc-icon quotes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg></span>
+                            <h3 class="card-title">Quotes I Like</h3>
+                            <button type="button" class="card-toggle" aria-label="Quotes I Like" aria-expanded="false" aria-controls="misc-quotes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
                         </div>
-                        <div class="paper-always-visible" onclick="event.stopPropagation()">
-                            <div class="paper-links">
-                                <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6417099" class="paper-link pdf" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                    PDF
-                                </a>
-                            </div>
-                            <div class="presentations-badge" style="border-top: none; padding-top: 0.4rem;">
-                                <div class="presentation-list">
-                                    <span class="presentation-item" style="background: rgba(248, 81, 73, 0.1); color: var(--accent-red);">AFA 2027, Washington DC</span>
-                                    <span class="presentation-item" style="background: rgba(248, 81, 73, 0.1); color: var(--accent-red);">CUHK-RAPS-RCFS 2026, Hong Kong</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="paper-details">
-                            <div class="paper-details-inner">
-                                <p class="paper-abstract">
-                                    This paper evaluates whether large language models (LLMs) improve or impair market efficiency. Exploiting plausibly exogenous outages at major LLM providers, we find that LLM availability eliminates at least 46% to 61% of post-news drift into the next trading day. The absence of reversal alongside the magnitude of this reduction suggests that LLMs play a first-order role in short-horizon price discovery. Because LLM supply is highly concentrated, outages expose a single point of failure in market-wide information processing. Consistent with this interpretation, investors insulated from major LLM outages can earn more than twice the day t + 1 returns of the long-short news-sentiment strategy following outage events.
-                                </p>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- Paper 1 -->
-                    <article class="paper-card entity-neutering" onclick="togglePaper(this)">
-                        <div class="paper-header">
-                            <div>
-                                <h3 class="paper-title">Compute, Complexity, and the Scaling Laws of Return Predictability</h3>
-                                <div class="paper-meta">
-                                    <span class="paper-authors">with Allan Timmermann</span>
-                                    <span class="paper-year">2026</span>
-                                </div>
-                            </div>
-                            <svg class="expand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </div>
-                        <div class="paper-always-visible" onclick="event.stopPropagation()">
-                            <div class="paper-links">
-                                <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6105327" class="paper-link pdf" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                    PDF
-                                </a>
-                                <a href="https://pypi.org/project/fin-econ-scaling-laws/" class="paper-link pypi" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.914 0C5.82 0 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.912S0 5.789 0 11.969c0 6.18 3.403 5.963 3.403 5.963h2.031v-2.867s-.109-3.402 3.35-3.402h5.769s3.24.052 3.24-3.13V3.23S18.28 0 11.914 0zm-3.22 1.867a1.043 1.043 0 1 1 0 2.086 1.043 1.043 0 0 1 0-2.086z"/><path d="M12.086 24c6.094 0 5.714-2.656 5.714-2.656l-.007-2.752h-5.814v-.826h8.109S24 18.211 24 12.031c0-6.18-3.403-5.963-3.403-5.963h-2.031v2.867s.109 3.402-3.35 3.402H9.447s-3.24-.052-3.24 3.13V20.77S5.72 24 12.086 24zm3.22-1.867a1.043 1.043 0 1 1 0-2.086 1.043 1.043 0 0 1 0 2.086z"/></svg>
-                                    Python Package
-                                </a>
-                                <a href="https://github.com/LukaVuli/Fin_Econ_Scaling_Laws" class="paper-link code" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                                    Code
-                                </a>
-                            </div>
-                            <div class="presentations-badge" style="border-top: none; padding-top: 0.4rem;">
-                                <div class="presentation-list">
-                                    <span class="presentation-item">AFA 2027, Washington DC</span>
-                                    <span class="presentation-item" style="background: rgba(248, 81, 73, 0.1); color: var(--accent-red);">FRA 2026, Las Vegas</span>
-                                    <span class="presentation-item" style="background: rgba(248, 81, 73, 0.1); color: var(--accent-red);">Aarhus Finance Forum 2026</span>
-                                    <span class="presentation-item">SoFiE 2026, Macau</span>
-                                    <span class="presentation-item">AI in Finance Conference 2026, UMD</span>
-                                </div>
-                                <div class="presentation-list" style="margin-top: 0.4rem;">
-                                    <span class="presentation-item" style="background: rgba(201, 209, 217, 0.1); color: #c9d1d9; border: 1px solid rgba(201, 209, 217, 0.32);">Bates-White Prize SoFiE 2026</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="paper-details">
-                            <div class="paper-details-inner">
-                                <p class="paper-abstract">
-                                    Scaling laws, power law relationships between compute and forecast accuracy, characterize the limit of predictability and the rate at which compute closes the gap to that limit, much like a production function. We show that scaling laws hold in the cross-section of US stock returns and use them to value data and compute. We find strong complementarity: larger datasets raise the limit while flattening the path toward it. Over thirty years, the market portfolio remains far from the limit, indicating substantial returns to computational sophistication. Finally, we show that scaling laws are consistent with asset market equilibrium.
-                                </p>
-                            </div>
-                        </div>
-                    </article>
-
-
-                    <!-- Paper 2: Financial Statements and Macroeconomic Dynamics -->
-                    <article class="paper-card" onclick="togglePaper(this)">
-                        <div class="paper-header">
-                            <div>
-                                <h3 class="paper-title">Financial Statements and Macroeconomic Dynamics</h3>
-                                <div class="paper-meta">
-                                    <span class="paper-authors">with Davide Pettenuzzo, Riccardo Sabbatucci, & Allan Timmermann</span>
-                                    <span class="paper-year">2026</span>
-                                </div>
-                            </div>
-                            <svg class="expand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </div>
-                        <div class="paper-always-visible" onclick="event.stopPropagation()">
-                            <div class="paper-links">
-                                <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4922676" class="paper-link pdf" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                    PDF
-                                </a>
-                                <a href="https://www.corporateactivitytracker.com/" class="paper-link data" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                                    Data
-                                </a>
-                            </div>
-                        </div>
-                        <div class="paper-details">
-                            <div class="paper-details-inner">
-                                <p class="paper-abstract">
-                                    What do companies' 10-Q filings reveal about the state of the macro economy and do specific accounting variables contain particularly relevant information? To address these questions, we analyze the lead-lag patterns of more than twenty accounting variables in relation to aggregate economic activity. We develop new daily corporate account business activity indices that aggregate firm-level accounting information while controlling for shifts in the composition of announcers and reducing firm-specific noise. Our new indices show that firm liquidity becomes significantly lower while corporate debt grows significantly faster several months prior to recessions, and thus can be used as leading indicators. Conversely, operations, earnings and profitability measures tend to be significantly lower after recessions, suggesting they are mostly lagging, pro-cyclical indicators of economic activity.
-                                </p>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- Paper 2: Entity Neutering -->
-                    <article class="paper-card entity-neutering" onclick="togglePaper(this)">
-                        <div class="paper-header">
-                            <div>
-                                <h3 class="paper-title">Entity Neutering</h3>
-                                <div class="paper-meta">
-                                    <span class="paper-authors">with Joseph Engelberg, Asaf Manela, & William Mullins</span>
-                                    <span class="paper-year">2025</span>
-                                </div>
-                            </div>
-                            <svg class="expand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </div>
-                        <div class="paper-always-visible" onclick="event.stopPropagation()">
-                            <div class="paper-links">
-                                <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5182756" class="paper-link pdf" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                    PDF
-                                </a>
-                                <a href="https://pypi.org/project/entity-neutering/" class="paper-link pypi" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.914 0C5.82 0 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.912S0 5.789 0 11.969c0 6.18 3.403 5.963 3.403 5.963h2.031v-2.867s-.109-3.402 3.35-3.402h5.769s3.24.052 3.24-3.13V3.23S18.28 0 11.914 0zm-3.22 1.867a1.043 1.043 0 1 1 0 2.086 1.043 1.043 0 0 1 0-2.086z"/><path d="M12.086 24c6.094 0 5.714-2.656 5.714-2.656l-.007-2.752h-5.814v-.826h8.109S24 18.211 24 12.031c0-6.18-3.403-5.963-3.403-5.963h-2.031v2.867s.109 3.402-3.35 3.402H9.447s-3.24-.052-3.24 3.13V20.77S5.72 24 12.086 24zm3.22-1.867a1.043 1.043 0 1 1 0-2.086 1.043 1.043 0 0 1 0 2.086z"/></svg>
-                                    Python Package
-                                </a>
-                                <a href="https://github.com/LukaVuli/Entity_Neutering" class="paper-link code" target="_blank">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                                    Code
-                                </a>
-                            </div>
-                            <div class="presentations-badge" style="border-top: none; padding-top: 0.4rem;">
-                                <div class="presentation-list">
-                                    <span class="presentation-item">NBER Asset Pricing Summer Institute 2025, Boston</span>
-                                    <span class="presentation-item">Finance Research Revolution Conference 2025, Vitznau</span>
-                                    <span class="presentation-item">Monash Applied Young Economists 2025, Virtual</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="paper-details">
-                            <div class="paper-details-inner">
-                                <p class="paper-abstract">
-                                    Cutting-edge LLMs are trained on recent data, creating a concern about look-ahead bias. We propose a solution called entity neutering: using LLMs to find and remove all identifying information from text. Our procedure uses an LLM agent that iteratively (i) masks entity-related terms and (ii) paraphrases the text until an independent LLM fails to recognize the target company from the text. In a sample of over 500,000 financial news articles we verify that, after neutering, ChatGPT and other LLMs identify the subject firm at the rate of random chance.  Among the unidentified articles, the sentiment extracted from the raw text and the neutered text agree more than 90% of the time and have similar return predictability, with the difference providing an upper bound on look-ahead bias.  We also demonstrate entity neutering on longer texts: MD&As and earnings call transcripts.  Overall, the evidence suggests that LLMs are able to effectively neuter text while maintaining semantic content.  For look-ahead bias, LLMs can be both the problem and the solution.
-                                </p>
-                            </div>
-                        </div>
-                    </article>
-
-                </div>
-            </div>
-
-            <!-- ===== MISCELLANEOUS ===== -->
-            <div class="card-section">
-                <h2 class="section-title">Miscellaneous</h2>
-                <div class="misc-grid">
-
-                    <!-- Quotes -->
-                    <div class="misc-card" onclick="toggleMisc(this)">
-                        <div class="misc-card-header">
-                            <div class="misc-card-icon quotes">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
-                            </div>
-                            <div class="misc-card-title">Quotes I Like</div>
-                            <svg class="misc-expand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </div>
-                        <div class="misc-card-content">
-                            <div class="misc-card-inner">
-                                <div class="quote-item">
-                                    <blockquote>"We have to forgo some mental tortures to deal with it, but I will accept it and see what happens."</blockquote>
-                                    <div class="attribution">— Gerolamo Cardano, on inventing complex numbers in "Ars Magna"</div>
-                                    <p class="commentary">This quote constantly resurfaces in my mind when doing theoretical work. When solving a problem and approaching a breakthrough, I often feel the most lost and confused. I've learned to embrace this feeling of being 'lost' and to keep progressing regardless, just to see what happens.</p>
-                                </div>
-                                <div class="quote-item">
-                                    <blockquote>"I'd compare stock pickers to astrologers, but I don't want to bad-mouth the astrologers."</blockquote>
-                                    <div class="attribution">— Eugene Fama</div>
-                                    <p class="commentary">Although markets are likely not efficient, they are undeniably difficult to beat. Given this challenge, I find it puzzling why industry professionals often exude such confidence in their work. A marginal unit of effort spent on sales yields far greater returns in the industry than in 'alpha' research.</p>
-                                </div>
-                                <div class="quote-item">
-                                    <blockquote>"There is no such thing as Alpha, only the Beta you don't know about."</blockquote>
-                                    <div class="attribution">— John Cochrane (attributed)</div>
-                                    <p class="commentary">This idea has always stood out and compelled me to think deeply about asset pricing. It has, without a doubt, influenced my own interest and research in asset pricing.</p>
-                                </div>
-                                <div class="quote-item">
-                                    <blockquote>"Buybacks are divisive. They divide people who understand finance from those that don't."</blockquote>
-                                    <div class="attribution">— Ken French</div>
-                                    <p class="commentary">I don't care for the topic as much as I care about the delivery. An eloquent shutdown. I can think of many topics which can replace the first word of this quote—can you?</p>
-                                </div>
-                                <div class="quote-item">
-                                    <blockquote>"I saw the plot first, ... and the first thing I thought was: programming error."</blockquote>
-                                    <div class="attribution">— Richard Roll, on making Figure 2 of FFJR (1969)</div>
-                                    <p class="commentary">This is the first thought an empiricist should have when examining their results. Especially when they are as beautiful and clear as FFJR (1969).</p>
-                                </div>
-                                <div class="quote-item">
-                                    <blockquote>"The past appears to be a predictably unpredictable predictor of the future."</blockquote>
-                                    <div class="attribution">— Benjamin</div>
-                                </div>
-                                <div class="quote-item">
-                                    <blockquote>"Your Grandmother Is Wrong."</blockquote>
-                                    <div class="attribution">— Jonathan Berk, "Money Management in Equilibrium" (2019)</div>
+                        <div class="card-drop" id="misc-quotes">
+                            <div class="card-drop-clip">
+                                <div class="card-drop-inner">
+                                    <div class="quote">
+                                        <blockquote>"We have to forgo some mental tortures to deal with it, but I will accept it and see what happens."</blockquote>
+                                        <p class="quote-source">— Gerolamo Cardano, on inventing complex numbers in "Ars Magna"</p>
+                                        <p class="quote-comment">This quote constantly resurfaces in my mind when doing theoretical work. When solving a problem and approaching a breakthrough, I often feel the most lost and confused. I've learned to embrace this feeling of being 'lost' and to keep progressing regardless, just to see what happens.</p>
+                                    </div>
+                                    <div class="quote">
+                                        <blockquote>"I'd compare stock pickers to astrologers, but I don't want to bad-mouth the astrologers."</blockquote>
+                                        <p class="quote-source">— Eugene Fama</p>
+                                        <p class="quote-comment">Although markets are likely not efficient, they are undeniably difficult to beat. Given this challenge, I find it puzzling why industry professionals often exude such confidence in their work. A marginal unit of effort spent on sales yields far greater returns in the industry than in 'alpha' research.</p>
+                                    </div>
+                                    <div class="quote">
+                                        <blockquote>"There is no such thing as Alpha, only the Beta you don't know about."</blockquote>
+                                        <p class="quote-source">— John Cochrane (attributed)</p>
+                                        <p class="quote-comment">This idea has always stood out and compelled me to think deeply about asset pricing. It has, without a doubt, influenced my own interest and research in asset pricing.</p>
+                                    </div>
+                                    <div class="quote">
+                                        <blockquote>"Buybacks are divisive. They divide people who understand finance from those that don't."</blockquote>
+                                        <p class="quote-source">— Ken French</p>
+                                        <p class="quote-comment">I don't care for the topic as much as I care about the delivery. An eloquent shutdown. I can think of many topics which can replace the first word of this quote—can you?</p>
+                                    </div>
+                                    <div class="quote">
+                                        <blockquote>"I saw the plot first, ... and the first thing I thought was: programming error."</blockquote>
+                                        <p class="quote-source">— Richard Roll, on making Figure 2 of FFJR (1969)</p>
+                                        <p class="quote-comment">This is the first thought an empiricist should have when examining their results. Especially when they are as beautiful and clear as FFJR (1969).</p>
+                                    </div>
+                                    <div class="quote">
+                                        <blockquote>"The past appears to be a predictably unpredictable predictor of the future."</blockquote>
+                                        <p class="quote-source">— Benjamin</p>
+                                    </div>
+                                    <div class="quote">
+                                        <blockquote>"Your Grandmother Is Wrong."</blockquote>
+                                        <p class="quote-source">— Jonathan Berk, "Money Management in Equilibrium" (2019)</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Why Economics -->
-                    <div class="misc-card" onclick="toggleMisc(this)">
-                        <div class="misc-card-header">
-                            <div class="misc-card-icon econ">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                            </div>
-                            <div class="misc-card-title">Why We Choose to Study Economics</div>
-                            <svg class="misc-expand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
+                    <div class="card misc-card">
+                        <div class="card-header">
+                            <span class="misc-icon econ"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+                            <h3 class="card-title">Why We Choose to Study Economics</h3>
+                            <button type="button" class="card-toggle" aria-label="Why We Choose to Study Economics" aria-expanded="false" aria-controls="misc-econ"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
                         </div>
-                        <div class="misc-card-content">
-                            <div class="misc-card-inner">
-                                <p class="econ-essay">No person can fully grasp how far and how fast economic thought has traveled, but condense, if you will, the 50,000 years of human economic activity into a time span of but a half-century.</p>
-                                <p class="econ-essay" style="margin-top: 1rem;">Stated in these terms, for the first 40 years, we know very little—except that at the end of them, man had learned to barter one thing for another. Then about 10 years ago, we invented money and discovered we could store value in metal coins. Only 5 years ago did we establish the first banks and learn that trust could be an asset. The joint-stock company—less than 18 months ago. Adam Smith wrote The Wealth of Nations and gave us the invisible hand just last year. The Industrial Revolution—which transformed everything—came last summer. Marx wrote Das Kapital last fall. The Federal Reserve was created last spring. Keynes published his General Theory and revolutionized our understanding just 8 months ago. Bretton Woods and the modern international monetary system—6 months ago. Credit cards arrived 3 months ago. We floated our currencies off the gold standard 10 weeks ago. The first derivatives appeared 5 weeks ago. The internet enabled digital commerce just last month. The 2008 financial crisis happened two weeks ago last Tuesday. Bitcoin was invented 10 days ago. And this morning, as we woke, artificial intelligence began trading securities faster than human thought.</p>
-                                <p class="econ-essay" style="margin-top: 1rem;">This is a breathtaking pace, a pace that makes us dizzy. And now we stand at a crossroads, asking not whether our economy can grow, but whether our wisdom can match our innovation—whether we can understand these forces—whether we can master them.</p>
-                                <p class="econ-essay" style="margin-top: 1rem; font-weight: 600; color: var(--text-primary);">We choose to study economics, not because it is easy but because it is hard.</p>
-                                <p class="econ-essay" style="margin-top: 0.75rem; font-style: italic; color: var(--text-muted); font-size: 0.82rem;">— Made by Claude Sonnet 4.5 when asked to roleplay JFK being asked why study economics during a speech at Rice.</p>
+                        <div class="card-drop" id="misc-econ">
+                            <div class="card-drop-clip">
+                                <div class="card-drop-inner">
+                                    <p>No person can fully grasp how far and how fast economic thought has traveled, but condense, if you will, the 50,000 years of human economic activity into a time span of but a half-century.</p>
+                                    <p>Stated in these terms, for the first 40 years, we know very little—except that at the end of them, man had learned to barter one thing for another. Then about 10 years ago, we invented money and discovered we could store value in metal coins. Only 5 years ago did we establish the first banks and learn that trust could be an asset. The joint-stock company—less than 18 months ago. Adam Smith wrote The Wealth of Nations and gave us the invisible hand just last year. The Industrial Revolution—which transformed everything—came last summer. Marx wrote Das Kapital last fall. The Federal Reserve was created last spring. Keynes published his General Theory and revolutionized our understanding just 8 months ago. Bretton Woods and the modern international monetary system—6 months ago. Credit cards arrived 3 months ago. We floated our currencies off the gold standard 10 weeks ago. The first derivatives appeared 5 weeks ago. The internet enabled digital commerce just last month. The 2008 financial crisis happened two weeks ago last Tuesday. Bitcoin was invented 10 days ago. And this morning, as we woke, artificial intelligence began trading securities faster than human thought.</p>
+                                    <p>This is a breathtaking pace, a pace that makes us dizzy. And now we stand at a crossroads, asking not whether our economy can grow, but whether our wisdom can match our innovation—whether we can understand these forces—whether we can master them.</p>
+                                    <p class="essay-thesis">We choose to study economics, not because it is easy but because it is hard.</p>
+                                    <p class="essay-credit">— Made by Claude Sonnet 4.5 when asked to roleplay JFK being asked why study economics during a speech at Rice.</p>
+                                </div>
                             </div>
                         </div>
                     </div>
-
                 </div>
-            </div>
+            </section>
+        </main>
 
-            <!-- ===== FOOTER ===== -->
-            <div class="card-footer">
-                <p>© 2025 Luka Vulicevic · Rady School of Management, UC San Diego</p>
-                <p style="margin-top: 0.3rem;"><a href="/cdn-cgi/l/email-protection#8ae6fcffe6e3e9effce3e9caffe9f9eea4efeeff"><span class="__cf_email__" data-cfemail="9bf7edeef7f2f8feedf2f8dbeef8e8ffb5feffee">[email&#160;protected]</span></a></p>
-            </div>
+        <footer>
+            <p>© 2025 Luka Vulicevic, Rady School of Management, UC San Diego</p>
+        </footer>
+    </div>
 
-        </div><!-- /.main-card -->
-    </div><!-- /.page-wrapper -->
-
-    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
-        // ========================================
-        // PARTICLE NETWORK
-        // ========================================
+    <script>
         const canvas = document.getElementById('particleCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -1023,7 +875,6 @@
             requestAnimationFrame(animate);
         }
 
-        canvas.style.pointerEvents = 'auto';
         document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
         document.addEventListener('mouseleave', () => { mouseX = null; mouseY = null; });
         document.addEventListener('click', e => {
@@ -1042,32 +893,31 @@
         window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
         resizeCanvas(); initParticles(); animate();
 
-        // ========================================
-        // TOGGLE FUNCTIONS
-        // ========================================
-        function togglePaper(el) {
-            el.classList.toggle('expanded');
-        }
+        document.querySelectorAll('.card-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const expanded = header.parentElement.classList.toggle('expanded');
+                header.querySelector('.card-toggle').setAttribute('aria-expanded', expanded);
+            });
+        });
 
-        function toggleMisc(el) {
-            el.classList.toggle('expanded');
-        }
+        function copyEmail(button) {
+            const address = 'lvulicevic@ucsd.edu';
+            const openMail = () => { window.location.href = 'mailto:' + address; };
 
-        // ========================================
-        // EMAIL COPY TO CLIPBOARD
-        // ========================================
-        function copyEmail(el) {
-            navigator.clipboard.writeText('lvulicevic@ucsd.edu').then(() => {
-                const label = el.querySelector('.email-label');
+            if (!navigator.clipboard) {
+                openMail();
+                return;
+            }
+
+            const label = button.querySelector('.email-label');
+            navigator.clipboard.writeText(address).then(() => {
                 label.textContent = 'Copied!';
-                el.style.borderColor = 'var(--accent-green)';
-                el.style.color = 'var(--accent-green)';
+                button.classList.add('copied');
                 setTimeout(() => {
                     label.textContent = 'Email';
-                    el.style.borderColor = '';
-                    el.style.color = '';
+                    button.classList.remove('copied');
                 }, 2000);
-            });
+            }, openMail);
         }
     </script>
 </body>
