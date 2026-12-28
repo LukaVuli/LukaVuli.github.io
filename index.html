@@ -48,7 +48,10 @@
             top: 0;
             left: 0;
             width: 100%;
-            height: 100%;
+            /* The tallest the window gets, so a phone's address bar sliding away
+               mid-scroll uncovers network that is already there. */
+            height: 100vh;
+            height: 100lvh;
             z-index: 0;
         }
 
@@ -740,14 +743,19 @@
         const mouseLineRadius = mouseRadius * 1.5;
         const mouseLineRadiusSq = mouseLineRadius * mouseLineRadius;
 
+        // Sized from the canvas element, which CSS holds at the window's tallest
+        // height. Returns false when the size has not changed.
         function resizeCanvas() {
-            width = window.innerWidth;
-            height = window.innerHeight;
+            const newWidth = canvas.clientWidth, newHeight = canvas.clientHeight;
+            if (newWidth === width && newHeight === height) return false;
+            width = newWidth;
+            height = newHeight;
             // Render at native device resolution, but keep all coordinates in CSS pixels.
             const dpr = window.devicePixelRatio || 1;
             canvas.width = width * dpr;
             canvas.height = height * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return true;
         }
 
         class Particle {
@@ -891,7 +899,17 @@
             });
         });
 
-        window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+        // Phones fire resize over and over while scrolling, as the address bar
+        // slides in and out. Only a new width (a rotated phone, a resized window)
+        // starts a fresh network; a new height alone keeps the particles and
+        // stretches them to fit.
+        window.addEventListener('resize', () => {
+            const oldWidth = width, oldHeight = height;
+            if (!resizeCanvas()) return;
+            if (width !== oldWidth) { initParticles(); return; }
+            const stretch = height / oldHeight;
+            particles.forEach(p => { p.y *= stretch; });
+        });
         resizeCanvas(); initParticles(); animate();
 
         document.querySelectorAll('.card-header').forEach(header => {
